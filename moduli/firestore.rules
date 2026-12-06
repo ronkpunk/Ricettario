@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // ---- Moduli -------------------------------------------------------------
+    // Il proprietario (ownerUid) crea, modifica ed elimina i propri moduli.
+    // Un modulo pubblicato è leggibile da chiunque (serve a chi compila).
+    match /forms/{formId} {
+      allow get: if resource.data.published == true || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.fields is list && request.resource.data.fields.size() <= 100;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.fields is list && request.resource.data.fields.size() <= 100;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      // ---- Risposte ----------------------------------------------------------
+      // Chiunque può inviare una risposta a un modulo pubblicato che le accetta;
+      // solo il proprietario le legge ed elimina; nessuno le modifica.
+      match /responses/{respId} {
+        function form() { return get(/databases/$(database)/documents/forms/$(formId)).data; }
+        allow create: if form().published == true && form().get('acceptResponses', true) == true
+          && request.resource.data.keys().hasOnly(['answers', 'createdAt'])
+          && request.resource.data.answers is map && request.resource.data.answers.size() <= 100
+          && request.resource.data.createdAt == request.time;
+        allow read, delete: if signedIn() && form().ownerUid == request.auth.uid;
+        allow update: if false;
+      }
+    }
+  }
+}
