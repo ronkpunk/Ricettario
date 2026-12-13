@@ -7,7 +7,7 @@ import * as cheerio from 'cheerio';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { normHours, isNight } from '../lib.mjs';
 
-const BASE = 'https://www.farmaciediturno.org';
+export const BASE = 'https://www.farmaciediturno.org';
 const UA = 'Mozilla/5.0 (compatible; farmacie-di-turno-updater/1.0)';
 const COORDS = new URL('../../data/coords-cache.json', import.meta.url);
 const coords = existsSync(COORDS) ? JSON.parse(readFileSync(COORDS, 'utf8')) : {};
@@ -21,7 +21,8 @@ export function pageDate(html) {
   return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
 }
 
-export function parse(html, { city, date }) {
+/** Tutte le schede della pagina, con i flag `onDuty`, `hasServices`, `hasOffers`. */
+export function parseCards(html, { city, date }) {
   const $ = cheerio.load(html);
   const out = [];
   $('.farmacia-box').each((_, el) => {
@@ -43,7 +44,6 @@ export function parse(html, { city, date }) {
     const turnoTxt = lines.find((l) => /^turno/i.test(l)) || '';
     const reperibile = /^turno\*/i.test(turnoTxt);
     const onDuty = !!turnoTxt || status === 'TURNO';
-    if (!onDuty) return; // le farmacie solo "aperte" non interessano: ci servono quelle di turno
 
     const turno = normHours(turnoTxt);
     const apertura = normHours(aperturaTxt);
@@ -56,8 +56,27 @@ export function parse(html, { city, date }) {
       pid: `f${idf}`, idf, name, address: street, zone, cap, city, phone,
       turno, apertura, hours: [...new Set([...turno, ...apertura])],
       h24, night: isNight(turno), onCall: reperibile, note: notes.join('. '),
-      url: `${BASE}/farmacia.asp?idf=${idf}`, date,
+      url: `${BASE}/farmacia.asp?idf=${idf}`, date, onDuty,
+      hasServices: !!b.find('a[href*="servizifarmacia"]').length, hasOffers: !!b.find('a[href*="offertefarmacia"]').length,
     });
+  });
+  return out;
+}
+
+/** Solo le farmacie di turno (quelle con la riga «Turno» o stato TURNO). */
+export function parse(html, opts) {
+  return parseCards(html, opts).filter((r) => r.onDuty).map(({ onDuty, hasServices, hasOffers, ...r }) => r);
+}
+
+/** Pagina servizifarmacia.asp → [{ category, name }]. Le righe `td.sf` sono le categorie, `td.bbo` le voci. */
+export function parseServices(html) {
+  const $ = cheerio.load(html);
+  const out = [];
+  let category = '';
+  $('td.sf, td.bbo').each((_, td) => {
+    const t = clean($(td).text());
+    if (!t || /^servizi disponibili presso/i.test(t)) return;
+    if ($(td).hasClass('sf')) category = t; else out.push({ category, name: t });
   });
   return out;
 }
@@ -68,7 +87,7 @@ export function parseCoords(html) {
   return m ? { lat: +m[1], lng: +m[2] } : null;
 }
 
-async function get(url) {
+export async function get(url) {
   const r = await fetch(url, { headers: { 'user-agent': UA } });
   if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
   return new TextDecoder('windows-1252').decode(await r.arrayBuffer());

@@ -31,3 +31,30 @@ test('helpers', () => {
   assert.equal(isNight(['20:30-08:30']), true);
   assert.equal(pidOf('Farmacia  Rossi', 'Via Nazionale, 12'), pidOf('farmacia rossi', 'via nazionale 12'));
 });
+
+import { parseServices, parseCards } from '../scripts/sources/farmaciediturno.mjs';
+test('servizi: categorie e voci (HTML reale della scheda 9276)', () => {
+  const html = '<table><tr><td class="bbo">Servizi disponibili presso <b>FARMACIA DR MAX</b></td></tr><tr><td class="sf mnu c">ESAMI</td></tr><tr><td class="bbo">Tampone rapido Covid-19</td></tr></table>';
+  assert.deepEqual(parseServices(html), [{ category: 'ESAMI', name: 'Tampone rapido Covid-19' }]);
+});
+test('parseCards espone anche le non di turno', () => {
+  const all = parseCards(html, { city: 'Roma', date: '2026-12-13' });
+  assert.equal(all.length, 4);
+  assert.ok(all.some((x) => !x.onDuty) && all.some((x) => x.hasServices));
+});
+
+import { normalizeService, fixMojibake } from '../scripts/services.mjs';
+test('normalizzazione servizi', () => {
+  assert.equal(normalizeService({ category: 'ESAMI', name: 'Ricerca dello Streptococco' }).slug, 'tampone-faringeo');
+  assert.equal(normalizeService({ category: 'ESAMI', name: 'Tampone rapido Covid-19' }).slug, 'tampone-covid');
+  assert.equal(normalizeService({ category: 'SERVIZI ALLA PERSONA', name: 'Prodotti cosmetici' }).slug, normalizeService({ category: 'SERVIZI ALLA PERSONA', name: 'Dermocosmesi' }).slug);
+  assert.equal(normalizeService({ category: 'ESAMI', name: 'Test diagnostici mediante prelievo di campione biologico a livello nasale, salivare orofaringeo' }).slug, 'tampone-naso-orofaringeo');
+  assert.equal(normalizeService({ category: 'ESAMI', name: 'Tampone COI' }).slug, 'tampone-coi');
+  assert.equal(normalizeService({ category: 'X', name: 'Dermocosmesi' }).mapped, true);
+  const nuovo = normalizeService({ category: 'ESAMI', name: 'Test della vista' });
+  assert.deepEqual([nuovo.slug, nuovo.group, nuovo.mapped], ['test-della-vista', 'Analisi e test', false]);
+});
+test('mojibake UTF-8 letto come cp1252', () => {
+  assert.equal(fixMojibake('permeabilitÃ  e disbiosi'), 'permeabilità e disbiosi');
+  assert.equal(fixMojibake('Analisi del sangue'), 'Analisi del sangue');
+});

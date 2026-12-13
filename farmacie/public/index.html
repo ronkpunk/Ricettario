@@ -37,6 +37,12 @@
     <button data-view="map"><i class="fa-solid fa-map-location-dot"></i>Mappa</button>
   </nav>
 
+  <div class="filters" id="filters" aria-label="Filtri">
+    <button class="fchip" id="fOpen" aria-pressed="false"><i class="fa-solid fa-circle-check"></i>Aperte ora</button>
+    <button class="fchip" id="fServices"><i class="fa-solid fa-sliders"></i>Servizi<span class="n" id="fCount" hidden></span></button>
+    <span id="fSelected" class="fsel"></span>
+  </div>
+
   <main id="main" data-view="list">
     <section id="listView">
       <div id="summary" class="summary" aria-live="polite"></div>
@@ -49,6 +55,9 @@
     </section>
     <section id="mapView"><div id="map"></div></section>
   </main>
+
+  <dialog id="detail" class="sheet" aria-labelledby="dTitle"></dialog>
+  <dialog id="svcDialog" class="sheet" aria-labelledby="sTitle"></dialog>
 
   <button id="locate" class="fab" aria-label="Usa la mia posizione"><i class="fa-solid fa-location-crosshairs"></i><span>La mia posizione</span></button>
 

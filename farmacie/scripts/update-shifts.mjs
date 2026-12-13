@@ -2,7 +2,7 @@
 // Aggiorna Firestore con i turni: scarica → normalizza → geocodifica (con cache) → scrive turni/{data}_{pid}.
 // Uso: node scripts/update-shifts.mjs [--source=farmaciediturno|file] [--cod=58091] [--city=Roma]
 //        [--date=YYYY-MM-DD] [--days=1] [--file=percorso.json] [--dry] [--project=<id>]
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { pidOf, geocode, saveGeocodeCache } from './lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
@@ -14,6 +14,10 @@ const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 const start = args.date ? new Date(args.date + 'T12:00:00') : new Date();
 const dates = Array.from({ length: days }, (_, i) => iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
 
+// servizi normalizzati per farmacia (da `npm run sync:farmacie`)
+const FARM = new URL('../data/farmacie.json', import.meta.url);
+const servicesOf = new Map(existsSync(FARM) ? JSON.parse(readFileSync(FARM, 'utf8')).map((f) => [f.pid, f.services]) : []);
+
 const { fetchShifts } = await import(`./sources/${source}.mjs`);
 const docs = new Map();
 const fetched = new Set();
@@ -24,7 +28,7 @@ for (const date of dates) {
   for (const r of rows) {
     const pid = r.pid || pidOf(r.name, r.address);
     if (r.lat == null) { const g = await geocode(`${r.address} ${r.cap || ''}`, r.city || city); if (g) Object.assign(r, g); }
-    docs.set(`${date}_${pid}`, { ...r, pid, date, source, updatedAt: new Date().toISOString() });
+    docs.set(`${date}_${pid}`, { ...r, pid, date, services: servicesOf.get(pid) || [], source, updatedAt: new Date().toISOString() });
   }
 }
 saveGeocodeCache();

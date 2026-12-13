@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "update": "node scripts/update-shifts.mjs",
+    "crawl": "node scripts/crawl-farmacie.mjs",
+    "sync:farmacie": "node scripts/sync-farmacie.mjs",
     "update:dry": "node scripts/update-shifts.mjs --dry",
     "demo": "node scripts/make-demo.mjs",
     "serve": "node scripts/serve.mjs",
