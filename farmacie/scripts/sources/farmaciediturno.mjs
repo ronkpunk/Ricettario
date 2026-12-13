@@ -1,50 +1,93 @@
 // Adapter per https://www.farmaciediturno.org/comune.asp?cod=<ISTAT>
-// ATTENZIONE: scritto senza poter vedere l'HTML reale (host non raggiungibile da dove è stato sviluppato).
-// Il parser è euristico: lavora sul testo della pagina e raggruppa le righe per farmacia.
-// Se il sito cambia o l'estrazione è incompleta, ritocca solo `parse()` (vedi tests/parser.test.mjs).
+// La pagina elenca TUTTE le farmacie del comune con gli orari di oggi (o di domani con &domani=1);
+// quelle di turno hanno la riga "Turno: …" (o "Turno*: …" = con reperibilità) e/o lo stato TURNO.
+// Le coordinate si leggono dalla scheda della farmacia (punto di scatto della foto, vicino all'ingresso)
+// e restano in data/coords-cache.json, così ogni farmacia si scarica una volta sola.
 import * as cheerio from 'cheerio';
-import { normHours, isNight, is24h } from '../lib.mjs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { normHours, isNight } from '../lib.mjs';
 
-const ADDR = /\b(via|viale|v\.le|piazza|p\.zza|piazzale|largo|corso|vicolo|lungotevere|lungomare|circonvallazione|strada|borgo|salita|rione|località|loc\.)\b/i;
-const PHONE = /(?:\+?39[\s.]*)?(?:0\d{1,3}[\s./-]?\d{4,8}|3\d{2}[\s./-]?\d{6,7})/;
-const START = /^(?:farmacia|parafarmacia|dott\.?(?:ssa)?\s|dr\.?(?:ssa)?\s|f\.cia)/i;
+const BASE = 'https://www.farmaciediturno.org';
+const UA = 'Mozilla/5.0 (compatible; farmacie-di-turno-updater/1.0)';
+const COORDS = new URL('../../data/coords-cache.json', import.meta.url);
+const coords = existsSync(COORDS) ? JSON.parse(readFileSync(COORDS, 'utf8')) : {};
+
+const title = (s) => s.toLowerCase().replace(/(^|[\s'’.(/-])([a-zà-ÿ])/g, (_, a, b) => a + b.toUpperCase());
+const clean = (s) => s.replace(/\s+/g, ' ').trim();
+
+/** Data "di oggi" dichiarata dalla pagina (gg/mm/aaaa → aaaa-mm-gg). */
+export function pageDate(html) {
+  const m = /di oggi (\d{2})\/(\d{2})\/(\d{4})/i.exec(html);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+}
 
 export function parse(html, { city, date }) {
   const $ = cheerio.load(html);
-  $('script,style,noscript,nav,footer,header').remove();
-  $('br').replaceWith('\n');
-  $('p,div,li,tr,h1,h2,h3,h4,h5,td,article,section').each((_, e) => { $(e).append('\n'); });
-  const lines = $('body').text().split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const phonesFromLinks = $('a[href^="tel:"]').length;
-  void phonesFromLinks;
-
-  const blocks = [];
-  for (const l of lines) {
-    if (START.test(l) && l.length < 90 && !ADDR.test(l.split(/[-–,]/)[0] ?? '')) blocks.push([l]);
-    else if (blocks.length) blocks.at(-1).push(l);
-  }
   const out = [];
-  for (const b of blocks) {
-    const text = b.join(' | ');
-    const addrLine = b.slice(1).find((l) => ADDR.test(l));
-    if (!addrLine) continue; // senza indirizzo non è una scheda
-    const phone = (text.match(PHONE) || [''])[0].trim();
-    const hoursLine = b.filter((l) => /\d{1,2}[:.]\d{2}/.test(l)).join(' ');
-    const hours = normHours(hoursLine);
-    const note = b.slice(1).filter((l) => l !== addrLine && !PHONE.test(l) && !/\d{1,2}[:.]\d{2}/.test(l) && l.length < 140 && /turno|notturn|festiv|diurn|24|continuat/i.test(l)).join(' · ');
+  $('.farmacia-box').each((_, el) => {
+    const b = $(el);
+    const idf = /idf=(\d+)/.exec(b.find('a[href*="idf="]').attr('href') || '')?.[1];
+    const name = title(clean(b.find('.pharmacyname').text()));
+    const street = clean(b.find('[itemprop=streetAddress]').text());
+    if (!idf || !name || !street) return;
+    const addr = b.find('.address').clone();
+    addr.find('[itemprop=streetAddress]').remove();
+    const zone = clean(addr.contents().first().text()).replace(/^[-–]\s*/, ''); // es. "- ESQUILINO"
+    const cap = /\b(\d{5})\b/.exec(b.find('[itemprop=addressLocality]').text())?.[1] || '';
+    const status = clean(b.find('.btorario').text()).toUpperCase(); // APERTA | CHIUSA | TURNO
+
+    const orario = b.find('.orario').clone();
+    orario.find('br').replaceWith('\n');
+    const lines = orario.text().split('\n').map(clean).filter(Boolean);
+    const aperturaTxt = lines.find((l) => /^apertura/i.test(l)) || '';
+    const turnoTxt = lines.find((l) => /^turno/i.test(l)) || '';
+    const reperibile = /^turno\*/i.test(turnoTxt);
+    const onDuty = !!turnoTxt || status === 'TURNO';
+    if (!onDuty) return; // le farmacie solo "aperte" non interessano: ci servono quelle di turno
+
+    const turno = normHours(turnoTxt);
+    const apertura = normHours(aperturaTxt);
+    const h24 = /tutto il giorno/i.test(turnoTxt);
+    const phone = (b.find('a[href^="tel:"]').attr('href') || '').replace(/^tel:/, '');
+    const notes = [];
+    if (h24) notes.push('Turno per tutto il giorno, fino a domani');
+    if (reperibile) notes.push('Se non risponde, potrebbe essere raggiungibile tramite il numero di reperibilità sul cartello turni fuori dalla farmacia');
     out.push({
-      name: b[0].replace(/\s*[-–]\s*$/, ''),
-      address: addrLine.replace(/^(indirizzo|dove)\s*:?\s*/i, '').replace(new RegExp(`,?\\s*${city}\\s*$`, 'i'), ''),
-      city, phone, hours, h24: is24h(hours, text), night: isNight(hours) || /notturn/i.test(text), note, date,
+      pid: `f${idf}`, idf, name, address: street, zone, cap, city, phone,
+      turno, apertura, hours: [...new Set([...turno, ...apertura])],
+      h24, night: isNight(turno), onCall: reperibile, note: notes.join('. '),
+      url: `${BASE}/farmacia.asp?idf=${idf}`, date,
     });
-  }
+  });
   return out;
 }
 
-export async function fetchShifts({ cod, city, date }) {
-  const url = `https://www.farmaciediturno.org/comune.asp?cod=${cod}`;
-  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; farmacie-di-turno-updater/1.0)' } });
+/** Legge lat/lng dalla scheda (link StreetView `viewpoint=lat,lng`). */
+export function parseCoords(html) {
+  const m = /viewpoint=(-?\d+\.\d+),(-?\d+\.\d+)/.exec(html);
+  return m ? { lat: +m[1], lng: +m[2] } : null;
+}
+
+async function get(url) {
+  const r = await fetch(url, { headers: { 'user-agent': UA } });
   if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
-  // La pagina mostra i turni del giorno corrente: li associamo alla data richiesta (lo script gira ogni giorno).
-  return parse(await r.text(), { city, date });
+  return new TextDecoder('windows-1252').decode(await r.arrayBuffer());
+}
+
+export async function fetchShifts({ cod, city, date }) {
+  const today = pageDate(await get(`${BASE}/comune.asp?cod=${cod}`));
+  if (!today) throw new Error('Data non trovata nella pagina: il layout del sito è cambiato?');
+  const diff = Math.round((new Date(date + 'T12:00Z') - new Date(today + 'T12:00Z')) / 864e5);
+  if (diff !== 0 && diff !== 1) { console.log(`${date}: il sito mostra solo oggi (${today}) e domani, salto`); return []; }
+  const html = await get(`${BASE}/comune.asp?cod=${cod}${diff === 1 ? '&domani=1' : ''}`);
+  const rows = parse(html, { city, date });
+  for (const r of rows) {
+    if (!(r.idf in coords)) {
+      await new Promise((ok) => setTimeout(ok, 400)); // cortesia verso il sito
+      try { coords[r.idf] = parseCoords(await get(`${BASE}/farmacia.asp?idf=${r.idf}`)); } catch { continue; }
+    }
+    if (coords[r.idf]) Object.assign(r, coords[r.idf]);
+  }
+  writeFileSync(COORDS, JSON.stringify(coords));
+  return rows;
 }

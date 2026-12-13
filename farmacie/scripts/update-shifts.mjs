@@ -9,19 +9,21 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] 
 const source = args.source || 'farmaciediturno';
 const cod = args.cod || '58091';
 const city = args.city || 'Roma';
-const days = +args.days || 1;
+const days = +args.days || (source === 'farmaciediturno' ? 2 : 1); // il sito mostra oggi e domani
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const start = args.date ? new Date(args.date + 'T12:00:00') : new Date();
 const dates = Array.from({ length: days }, (_, i) => iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
 
 const { fetchShifts } = await import(`./sources/${source}.mjs`);
 const docs = new Map();
+const fetched = new Set();
 for (const date of dates) {
   const rows = await fetchShifts({ cod, city, date, file: args.file });
-  console.log(`${date}: ${rows.length} farmacie dalla sorgente "${source}"`);
+  console.log(`${date}: ${rows.length} farmacie di turno dalla sorgente "${source}"`);
+  if (rows.length) fetched.add(date);
   for (const r of rows) {
-    const pid = pidOf(r.name, r.address);
-    if (r.lat == null) { const g = await geocode(r.address, r.city || city); if (g) Object.assign(r, g); }
+    const pid = r.pid || pidOf(r.name, r.address);
+    if (r.lat == null) { const g = await geocode(`${r.address} ${r.cap || ''}`, r.city || city); if (g) Object.assign(r, g); }
     docs.set(`${date}_${pid}`, { ...r, pid, date, source, updatedAt: new Date().toISOString() });
   }
 }
@@ -43,12 +45,13 @@ const { initializeApp, applicationDefault } = await import('firebase-admin/app')
 const { getFirestore } = await import('firebase-admin/firestore');
 const projectId = args.project || process.env.FIREBASE_PROJECT || process.env.GCLOUD_PROJECT;
 if (!projectId) { console.error('Manca il project id: --project=<id> oppure FIREBASE_PROJECT'); process.exit(1); }
+// Credenziali: chiave di servizio o ADC via GOOGLE_APPLICATION_CREDENTIALS (anche un file "authorized_user").
 initializeApp({ projectId, credential: applicationDefault() });
 const db = getFirestore();
 const col = db.collection('turni');
 
 // 1) rimuove, per le date aggiornate, i turni non più presenti nella sorgente
-for (const date of dates) {
+for (const date of fetched) { // solo le date con dati: se la sorgente non risponde non si cancella nulla
   const old = await col.where('date', '==', date).select().get();
   const stale = old.docs.filter((d) => !docs.has(d.id));
   for (let i = 0; i < stale.length; i += 400) { const b = db.batch(); stale.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }

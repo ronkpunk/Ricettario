@@ -2,8 +2,8 @@
 
 Web app mobile-first: farmacie di turno aperte in un giorno, ordinate per distanza (10 per pagina), con scheda (indirizzo, telefono, orari, note), link a mappa e navigazione, e vista a mappa con la tua posizione. Hosting + Firestore, nessun backend da gestire.
 
-- **Ricerca** per zona/via/CAP (geocoding OpenStreetMap/Nominatim) o 📍 posizione del dispositivo; **date picker** con oggi preselezionato (e ‹ › per cambiare giorno).
-- `public/` — app statica (JS senza build; Leaflet in `vendor/`; Firestore letto via REST, nessun SDK).
+- **Ricerca** per zona/via/CAP (geocoding OpenStreetMap/Nominatim) o pulsante «La mia posizione»; **date picker** con oggi preselezionato (e ‹ › per cambiare giorno).
+- `public/` — app statica (JS senza build, stile Material 3; Leaflet, Font Awesome e Roboto in `vendor/`; Firestore letto via REST, nessun SDK).
 - Dati: collezione `turni`, un documento per farmacia/giorno `YYYY-MM-DD_<pid>` con nome, indirizzo, tel., orari, note, lat/lng. Lettura pubblica, scrittura solo dallo script (`firestore.rules`).
 - **Senza Firebase configurato** (`projectId` vuoto in `public/firebase-config.js`) l'app gira in modalità DEMO con 20 farmacie *fittizie*: `npm run serve`.
 
@@ -11,7 +11,7 @@ Web app mobile-first: farmacie di turno aperte in un giorno, ordinate per distan
 I turni li decidono gli ordini dei farmacisti/ASL e li pubblicano siti come farmaciediturno.org; non c'è un'API ufficiale. Lo script `scripts/update-shifts.mjs` fa: **scarica → normalizza → geocodifica (cache in `data/geocode-cache.json`) → scrive su Firestore**, rimuove i turni spariti e cancella i giorni passati da oltre 7 giorni. Non scrive nulla se la sorgente restituisce 0 farmacie.
 
 Sorgenti (`scripts/sources/`):
-- `farmaciediturno` (default, `--cod=58091` = Roma): parser euristico, **da verificare sul sito reale** (vedi sotto).
+- `farmaciediturno` (default, `--cod=58091` = Roma): legge `comune.asp?cod=…` (che elenca *tutte* le farmacie con gli orari di oggi) e tiene solo quelle con la riga «Turno». Il sito pubblica **oggi e domani** (`&domani=1`), quindi lo script prende entrambi i giorni e gira ogni giorno. Le coordinate vengono dalla scheda di ciascuna farmacia e restano in `data/coords-cache.json` (una richiesta per farmacia, la prima volta).
 - `file`: legge un JSON (`data/turni.example.json` mostra il formato) — per inserimenti manuali o piano B.
 
 ```
@@ -22,7 +22,7 @@ npm run update -- --source=file --file=miei.json --days=7
 ```
 **Automatico:** `.github/workflows/farmacie-update-turni.yml` gira ogni giorno. Servono nel repo il secret `FIREBASE_SERVICE_ACCOUNT` (JSON della chiave di servizio) e la variabile `FIREBASE_PROJECT`.
 
-> Nota sul parser: il sito sorgente era irraggiungibile quando è stato scritto, quindi `parse()` in `scripts/sources/farmaciediturno.mjs` è testato solo su un HTML sintetico (`npm test`). Al primo run reale controlla l'output di `update:dry` e, se serve, ritocca `parse()`. Il sito mostra i turni del giorno corrente: per questo lo script gira ogni giorno. Verifica anche i termini d'uso del sito prima di un uso continuativo.
+> I dati appartengono a FarmacieDiTurno.org (l'app li cita e linka la scheda di ogni farmacia). Verifica i loro termini d'uso prima di un uso continuativo o pubblico. Se il layout del sito cambia, `npm test` e `update:dry` mostrano subito cosa non torna: ritocca `parse()`.
 
 ## Pubblicare
 ```

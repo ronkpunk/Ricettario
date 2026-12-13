@@ -91,28 +91,39 @@ const mapUrl = (p) => hasCoords(p)
   ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
   : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}, ${p.city || COMUNE.nome}`)}`;
 
+const fmtH = (h) => h.replace('-', '–');
 function card(p) {
   const open = openState(p);
-  const badges = [
-    open === true ? '<span class="b open">Aperta ora</span>' : open === false ? '<span class="b closed">Chiusa ora</span>' : '',
-    p.h24 ? '<span class="b">24 ore</span>' : '',
-    p.night ? '<span class="b night">Turno notturno</span>' : '',
+  const turno = p.turno ?? p.hours ?? [];
+  const apertura = p.apertura ?? [];
+  const chips = [
+    open === true ? '<span class="c open"><i class="fa-solid fa-circle-check"></i>Aperta ora</span>' : open === false ? '<span class="c closed"><i class="fa-solid fa-circle-xmark"></i>Chiusa ora</span>' : '',
+    p.h24 ? '<span class="c duty"><i class="fa-solid fa-clock"></i>Turno tutto il giorno</span>' : '',
+    ...turno.filter(() => !p.h24).map((h) => `<span class="c duty"><i class="fa-solid fa-clock"></i>Turno ${fmtH(h)}</span>`),
+    ...apertura.map((h) => `<span class="c"><i class="fa-solid fa-door-open"></i>Apertura ${fmtH(h)}</span>`),
+    p.night ? '<span class="c night"><i class="fa-solid fa-moon"></i>Notturno</span>' : '',
   ].join('');
-  const hours = (p.hours || []).map((h) => `<span class="b">${esc(h)}</span>`).join('');
   const tel = (p.phone || '').trim();
+  const telHref = esc(tel.replace(/[^\d+]/g, ''));
   return `<article class="card${state.hl === p.pid ? ' hl' : ''}" data-pid="${esc(p.pid)}">
-    <div class="row"><h3>${esc(p.name)}</h3>${p.dist != null ? `<div class="dist">${fmtDist(p.dist)}</div>` : ''}</div>
-    <div class="addr">${esc(p.address)}${p.city ? `, ${esc(p.city)}` : ''}${p.zone ? ` · ${esc(p.zone)}` : ''}</div>
-    <div class="badges">${badges}${hours}</div>
-    ${tel ? `<div class="info"><span>Tel.</span> <a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a></div>` : ''}
-    ${p.email ? `<div class="info"><span>Email</span> <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></div>` : ''}
-    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
-    <div class="actions">
-      <a class="primary" href="${navUrl(p)}" target="_blank" rel="noopener">Naviga</a>
-      <a href="${mapUrl(p)}" target="_blank" rel="noopener">Mappa</a>
-      ${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">Chiama</a>` : ''}
-      ${hasCoords(p) ? `<button data-focus="${esc(p.pid)}">Sulla mappa</button>` : ''}
+    <div class="head">
+      <div class="avatar"><i class="fa-solid fa-prescription-bottle-medical"></i></div>
+      <div class="t">
+        <h3>${esc(p.name)}</h3>
+        <div class="sub">${esc(p.address)}${p.cap ? `, ${esc(p.cap)}` : ''} ${esc(p.city || '')}${p.zone ? ` · ${esc(p.zone)}` : ''}</div>
+        ${tel ? `<div class="sub info"><i class="fa-solid fa-phone"></i> <a href="tel:${telHref}">${esc(tel)}</a></div>` : ''}
+      </div>
+      ${p.dist != null ? `<div class="dist"><i class="fa-solid fa-location-dot"></i>${fmtDist(p.dist)}</div>` : ''}
     </div>
+    <div class="chips">${chips}</div>
+    ${p.note ? `<div class="note"><i class="fa-solid fa-circle-info"></i><span>${esc(p.note)}</span></div>` : ''}
+    <div class="actions">
+      <a class="btn filled" href="${navUrl(p)}" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i>Naviga</a>
+      ${tel ? `<a class="btn tonal" href="tel:${telHref}"><i class="fa-solid fa-phone"></i>Chiama</a>` : ''}
+      <a class="btn tonal" href="${mapUrl(p)}" target="_blank" rel="noopener"><i class="fa-solid fa-map-location-dot"></i>Mappa</a>
+      ${hasCoords(p) ? `<button class="btn text" data-focus="${esc(p.pid)}"><i class="fa-solid fa-crosshairs"></i>Sulla mappa</button>` : ''}
+    </div>
+    ${p.url ? `<a class="src" href="${esc(p.url)}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Scheda su FarmacieDiTurno.org</a>` : ''}
   </article>`;
 }
 
@@ -124,11 +135,11 @@ function render() {
   const slice = all.slice(from, from + PAGE);
   const when = state.date === today() ? 'oggi' : new Date(state.date + 'T12:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#summary').textContent = all.length
-    ? `${all.length} farmacie di turno ${when === 'oggi' ? 'oggi' : 'il ' + when}${state.pos ? ` · ordinate per distanza da ${state.pos.label}` : ' · imposta una zona o usa 📍 per ordinarle per distanza'}`
+    ? `${all.length} farmacie di turno ${when === 'oggi' ? 'oggi' : 'il ' + when}${state.pos ? ` · ordinate per distanza da ${state.pos.label}` : ' · cerca una zona o tocca «La mia posizione» per ordinarle per distanza'}`
     : '';
-  $('#list').innerHTML = slice.length ? slice.map(card).join('') : '<div class="empty">Nessuna farmacia di turno trovata per questa data.</div>';
+  $('#list').innerHTML = slice.length ? slice.map(card).join('') : '<div class="empty"><i class="fa-solid fa-circle-xmark"></i>Nessuna farmacia di turno per questa data.<br>I turni vengono pubblicati solo per oggi e domani.</div>';
   $('#pager').innerHTML = all.length > PAGE
-    ? `<button id="pp" ${state.page <= 1 ? 'disabled' : ''}>‹ Prec.</button><span>${from + 1}–${from + slice.length} di ${all.length}</span><button id="pn" ${state.page >= pages ? 'disabled' : ''}>Succ. ›</button>`
+    ? `<button class="btn" id="pp" ${state.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i>Prec.</button><span>${from + 1}–${from + slice.length} di ${all.length}</span><button class="btn" id="pn" ${state.page >= pages ? 'disabled' : ''}>Succ.<i class="fa-solid fa-chevron-right"></i></button>`
     : '';
   $('#pp')?.addEventListener('click', () => go(state.page - 1));
   $('#pn')?.addEventListener('click', () => go(state.page + 1));
@@ -152,9 +163,9 @@ function drawMap(all, slice) {
   const pts = [];
   for (const p of all.filter(hasCoords)) {
     const on = onPage.has(p.pid);
-    const icon = L.divIcon({ className: '', html: `<div class="pin${state.hl === p.pid ? ' on' : ''}"><b>✚</b></div>`, iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26] });
+    const icon = L.divIcon({ className: '', html: `<div class="pin${state.hl === p.pid ? ' on' : ''}"><i class="fa-solid fa-plus"></i></div>`, iconSize: [34, 34], iconAnchor: [4, 34], popupAnchor: [13, -34] });
     const m = L.marker([p.lat, p.lng], { icon, opacity: on ? 1 : 0.65 }).addTo(layer);
-    m.bindPopup(`<div class="pop"><h4>${esc(p.name)}</h4>${esc(p.address)}<br>${(p.hours || []).map(esc).join(' · ')}<br><a href="${navUrl(p)}" target="_blank" rel="noopener">Naviga</a>${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">Chiama</a>` : ''}</div>`);
+    m.bindPopup(`<div class="pop"><h4>${esc(p.name)}</h4>${esc(p.address)}<br>${[...(p.turno ?? p.hours ?? []).map((h) => 'Turno ' + h), ...(p.apertura ?? []).map((h) => 'Apertura ' + h)].map(esc).join('<br>')}<br><a href="${navUrl(p)}" target="_blank" rel="noopener">Naviga</a>${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">Chiama</a>` : ''}</div>`);
     m.on('click', () => { state.hl = p.pid; highlightCard(p.pid, all); });
     markers.set(p.pid, m);
     pts.push([p.lat, p.lng]);
@@ -190,10 +201,10 @@ function setPos(pos, label, fit = true) {
 }
 function locate() {
   if (!navigator.geolocation) return alert('Geolocalizzazione non disponibile su questo dispositivo.');
-  $('#locate').textContent = '…';
+  $('#locate').classList.add('busy');
   navigator.geolocation.getCurrentPosition(
-    (g) => { $('#locate').textContent = '📍'; $('#q').value = ''; setPos({ lat: g.coords.latitude, lng: g.coords.longitude }, 'La tua posizione'); },
-    () => { $('#locate').textContent = '📍'; alert('Non riesco a ottenere la posizione: controlla i permessi del browser, oppure cerca una zona.'); },
+    (g) => { $('#locate').classList.remove('busy'); $('#q').value = ''; $('#clear').hidden = true; setPos({ lat: g.coords.latitude, lng: g.coords.longitude }, 'La tua posizione'); },
+    () => { $('#locate').classList.remove('busy'); alert('Non riesco a ottenere la posizione: controlla i permessi del browser, oppure cerca una zona.'); },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
   );
 }
@@ -209,9 +220,9 @@ async function search(q) {
   if (!q.trim()) return;
   let res = [];
   try { res = await geocode(q); } catch { /* offline */ }
-  if (!res.length) { box.innerHTML = '<li>Nessun risultato</li>'; box.hidden = false; return; }
+  if (!res.length) { box.innerHTML = '<li><i class="fa-solid fa-circle-xmark"></i>Nessun risultato</li>'; box.hidden = false; return; }
   if (res.length === 1) return pick(res[0]);
-  box.innerHTML = res.map((r, i) => `<li data-i="${i}">${esc(r.display_name.split(',').slice(0, 3).join(','))}</li>`).join('');
+  box.innerHTML = res.map((r, i) => `<li data-i="${i}"><i class="fa-solid fa-location-dot"></i>${esc(r.display_name.split(',').slice(0, 3).join(','))}</li>`).join('');
   box.hidden = false;
   box.onclick = (e) => { const li = e.target.closest('li[data-i]'); if (li) pick(res[li.dataset.i]); };
 }
@@ -219,6 +230,7 @@ function pick(r) {
   $('#suggest').hidden = true;
   const label = r.display_name.split(',')[0];
   $('#q').value = label;
+  $('#clear').hidden = false;
   setPos({ lat: +r.lat, lng: +r.lon }, label);
   switchView('list');
 }
@@ -245,6 +257,8 @@ function setDate(d) { state.date = d || today(); reload(); }
 
 $('#searchForm').addEventListener('submit', (e) => { e.preventDefault(); search($('#q').value); });
 $('#locate').addEventListener('click', locate);
+$('#q').addEventListener('input', () => { $('#clear').hidden = !$('#q').value; });
+$('#clear').addEventListener('click', () => { $('#q').value = ''; $('#clear').hidden = true; $('#suggest').hidden = true; state.pos = null; render(); drawMe(); $('#q').focus(); });
 $('#date').addEventListener('change', (e) => setDate(e.target.value));
 $('#prev').addEventListener('click', () => setDate(shiftDate(state.date, -1)));
 $('#next').addEventListener('click', () => setDate(shiftDate(state.date, 1)));
@@ -263,7 +277,7 @@ document.addEventListener('click', (e) => { if (!e.target.closest('.search')) $(
 if (DEMO) {
   const b = $('#banner');
   b.hidden = false;
-  b.textContent = 'Modalità DEMO: farmacie e turni sono dati di prova, non reali. Collega Firebase per i dati veri.';
+  b.querySelector('span').textContent = 'Modalità DEMO: farmacie e turni sono dati di prova, non reali. Collega Firebase per i dati veri.';
 }
 initMap();
 reload().then(() => {

@@ -12,6 +12,8 @@
     "deploy": "npx -y firebase-tools deploy --only firestore,hosting"
   },
   "dependencies": {
+    "@fontsource/roboto": "^5.3.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "cheerio": "^1.0.0",
     "firebase-admin": "^12.7.0",
     "leaflet": "^1.9.4"
