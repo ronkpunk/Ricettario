@@ -92,11 +92,13 @@ const mapUrl = (p) => hasCoords(p)
   : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}, ${p.city || COMUNE.nome}`)}`;
 
 function distRow(p) {
-  if (p.dist != null) {
-    const from = state.pos.label === 'La tua posizione' ? 'dalla tua posizione' : `da ${esc(state.pos.label)}`;
-    return `<div class="sub info distance"><i class="fa-solid fa-route"></i> <b>${fmtDist(p.dist)}</b> ${from} <span class="hint">(in linea d'aria)</span></div>`;
-  }
-  return hasCoords(p) ? '<div class="sub info distance"><i class="fa-solid fa-route"></i> <button class="link" data-locate>Mostra la distanza dalla tua posizione</button></div>' : '';
+  if (p.dist != null || !hasCoords(p)) return '';
+  return '<div class="sub info distance"><i class="fa-solid fa-route"></i> <button class="link" data-locate>Mostra la distanza dalla tua posizione</button></div>';
+}
+function distBadge(p) {
+  if (p.dist == null) return '';
+  const from = state.pos.label === 'La tua posizione' ? 'dalla tua posizione' : `da ${state.pos.label}`;
+  return `<div class="dist" title="${esc(fmtDist(p.dist))} ${esc(from)}, in linea d'aria"><i class="fa-solid fa-route"></i><b>${fmtDist(p.dist)}</b><small>in linea d'aria</small></div>`;
 }
 const fmtH = (h) => h.replace('-', '–');
 function card(p) {
@@ -121,6 +123,7 @@ function card(p) {
         ${distRow(p)}
         ${tel ? `<div class="sub info"><i class="fa-solid fa-phone"></i> <a href="tel:${telHref}">${esc(tel)}</a></div>` : ''}
       </div>
+      ${distBadge(p)}
     </div>
     <div class="chips">${chips}</div>
     ${p.note ? `<div class="note"><i class="fa-solid fa-circle-info"></i><span>${esc(p.note)}</span></div>` : ''}
