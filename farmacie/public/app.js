@@ -206,13 +206,19 @@ function setPos(pos, label, fit = true) {
     state.fitted = true;
   }
 }
-function locate() {
-  if (!navigator.geolocation) return alert('Geolocalizzazione non disponibile su questo dispositivo.');
+function locate({ silent = false } = {}) {
+  if (!navigator.geolocation) return silent || alert('Geolocalizzazione non disponibile su questo dispositivo.');
   $('#locate').classList.add('busy');
   navigator.geolocation.getCurrentPosition(
     (g) => { $('#locate').classList.remove('busy'); $('#q').value = ''; $('#clear').hidden = true; setPos({ lat: g.coords.latitude, lng: g.coords.longitude }, 'La tua posizione'); },
-    () => { $('#locate').classList.remove('busy'); alert('Non riesco a ottenere la posizione: controlla i permessi del browser, oppure cerca una zona.'); },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    (err) => {
+      $('#locate').classList.remove('busy');
+      if (silent) return; // all'avvio non disturbiamo: resta il pulsante «Mostra la distanza…»
+      alert(err.code === 1
+        ? 'Permesso di posizione negato. In Chrome tocca l\'icona accanto all\'indirizzo → Autorizzazioni (o Impostazioni sito) → Posizione → Consenti, poi riprova. Oppure cerca una zona.'
+        : 'Non riesco a ottenere la posizione: controlla che la localizzazione del dispositivo sia attiva, oppure cerca una zona.');
+    },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
   );
 }
 async function geocode(q) {
@@ -289,6 +295,8 @@ if (DEMO) {
 }
 initMap();
 reload().then(() => {
-  // prova la posizione senza insistere: solo se il permesso è già stato concesso
-  navigator.permissions?.query({ name: 'geolocation' }).then((s) => { if (s.state === 'granted') locate(); }).catch(() => {});
+  // All'apertura chiediamo la posizione (Chrome mostra il suo avviso), a meno che sia già stata negata.
+  const ask = () => locate({ silent: true });
+  if (!navigator.permissions) return ask();
+  navigator.permissions.query({ name: 'geolocation' }).then((s) => { if (s.state !== 'denied') ask(); }, ask);
 });
