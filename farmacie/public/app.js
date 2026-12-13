@@ -91,6 +91,13 @@ const mapUrl = (p) => hasCoords(p)
   ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
   : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}, ${p.city || COMUNE.nome}`)}`;
 
+function distRow(p) {
+  if (p.dist != null) {
+    const from = state.pos.label === 'La tua posizione' ? 'dalla tua posizione' : `da ${esc(state.pos.label)}`;
+    return `<div class="sub info distance"><i class="fa-solid fa-route"></i> <b>${fmtDist(p.dist)}</b> ${from} <span class="hint">(in linea d'aria)</span></div>`;
+  }
+  return hasCoords(p) ? '<div class="sub info distance"><i class="fa-solid fa-route"></i> <button class="link" data-locate>Mostra la distanza dalla tua posizione</button></div>' : '';
+}
 const fmtH = (h) => h.replace('-', '–');
 function card(p) {
   const open = openState(p);
@@ -111,9 +118,9 @@ function card(p) {
       <div class="t">
         <h3>${esc(p.name)}</h3>
         <div class="sub">${esc(p.address)}${p.cap ? `, ${esc(p.cap)}` : ''} ${esc(p.city || '')}${p.zone ? ` · ${esc(p.zone)}` : ''}</div>
+        ${distRow(p)}
         ${tel ? `<div class="sub info"><i class="fa-solid fa-phone"></i> <a href="tel:${telHref}">${esc(tel)}</a></div>` : ''}
       </div>
-      ${p.dist != null ? `<div class="dist"><i class="fa-solid fa-location-dot"></i>${fmtDist(p.dist)}</div>` : ''}
     </div>
     <div class="chips">${chips}</div>
     ${p.note ? `<div class="note"><i class="fa-solid fa-circle-info"></i><span>${esc(p.note)}</span></div>` : ''}
@@ -265,6 +272,7 @@ $('#next').addEventListener('click', () => setDate(shiftDate(state.date, 1)));
 $('#today').addEventListener('click', () => setDate(today()));
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
 $('#list').addEventListener('click', (e) => {
+  if (e.target.closest('[data-locate]')) return locate();
   const pid = e.target.closest('[data-focus]')?.dataset.focus;
   if (!pid) return;
   state.hl = pid;
