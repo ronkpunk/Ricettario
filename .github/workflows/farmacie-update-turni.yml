@@ -1,0 +1,28 @@
+name: Farmacie – aggiorna turni
+on:
+  schedule:
+    - cron: '20 3 * * *'   # ogni giorno alle 03:20 UTC (04:20/05:20 in Italia)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: farmacie } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: farmacie/package-lock.json }
+      - run: npm ci
+      - name: Credenziali Firebase
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
+      - name: Aggiorna Firestore
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+        run: node scripts/update-shifts.mjs
+      - name: Salva la cache dei geocoding
+        run: |
+          git config user.name "turni-bot" && git config user.email "bot@users.noreply.github.com"
+          git add data/geocode-cache.json
+          git diff --cached --quiet || (git commit -m "Aggiorna cache geocoding" && git push)
