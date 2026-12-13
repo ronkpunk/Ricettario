@@ -24,6 +24,13 @@ npm run update -- --source=file --file=miei.json --days=7
 
 > I dati appartengono a FarmacieDiTurno.org (l'app li cita e linka la scheda di ogni farmacia). Verifica i loro termini d'uso prima di un uso continuativo o pubblico. Se il layout del sito cambia, `npm test` e `update:dry` mostrano subito cosa non torna: ritocca `parse()`.
 
+## Servizi e schede (collezioni `farmacie` e `servizi`)
+`npm run crawl` scandaglia **tutte** le farmacie del comune (824 a Roma): per ognuna scarica la scheda (coordinate) e la pagina dei servizi, in modo gentile (~4 richieste/s) e incrementale (`data/crawl-cache.json`, rinfrescata dopo 30 giorni; `--refresh` forza). `npm run sync:farmacie` normalizza le voci libere del sito (es. «Ricerca dello Streptococco» → *Tampone faringeo*; «Prodotti cosmetici» + «Dermocosmesi» → *Dermocosmesi e cosmetici*) tramite `scripts/services.mjs`, raggruppa per servizio e salva:
+- `farmacie/{pid}` — scheda della singola farmacia (indirizzo, telefono, coordinate, servizi, link alla fonte);
+- `servizi/{slug}` — catalogo: etichetta, gruppo, numero di farmacie e loro `pids`;
+- il campo `services` (slug) nei documenti `turni`, per i filtri dell'app.
+Le voci nuove non ancora mappate vengono comunque salvate (gruppo dalla categoria del sito) ed elencate come «non mappate»: aggiungi una regola in `services.mjs` e rilancia `sync:farmacie`.
+
 ## Pubblicare
 ```
 firebase login            # una volta

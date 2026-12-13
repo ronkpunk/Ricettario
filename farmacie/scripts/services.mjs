@@ -48,6 +48,8 @@ const RULES = [
   [/parcheggio/, 'parcheggio', 'Parcheggio', G.servizi],
   [/consulenz.*personaliz|assistenza personaliz/, 'consulenza-personalizzata', 'Consulenza e assistenza personalizzata', G.servizi],
   [/galenic/, 'preparazioni-galeniche', 'Preparazioni galeniche', G.prodotti],
+  [/erboristeri|naturopat/, 'erboristeria-naturopatia', 'Erboristeria e naturopatia', G.prodotti],
+  [/ortopedi/, 'ortopedia', 'Ortopedia', G.prodotti],
   [/omeopat|fitoterap/, 'omeopatia-fitoterapia', 'Omeopatia e fitoterapia', G.prodotti],
   [/prodotti sanitari|sanitari/, 'prodotti-sanitari', 'Prodotti sanitari', G.prodotti],
   [/veterinar/, 'prodotti-veterinari', 'Prodotti veterinari', G.prodotti],
