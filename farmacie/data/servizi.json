@@ -5417,7 +5417,7 @@
  },
  "tampone-coi": {
   "slug": "tampone-coi",
-  "label": "Tampone COI",
+  "label": "Tampone Covid-19 quantitativo (COI)",
   "category": "Tamponi",
   "pids": [
    "f9108",

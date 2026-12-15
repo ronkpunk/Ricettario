@@ -9,7 +9,8 @@ const RULES = [
   // [regex, slug, etichetta, gruppo]
   [/molecolar/, 'tampone-molecolare', 'Tampone molecolare', G.tamponi],
   [/tampone.*covid|covid.*tampone|antigenic/, 'tampone-covid', 'Tampone Covid-19 (rapido)', G.tamponi],
-  [/tampone.*\bcoi\b/, 'tampone-coi', 'Tampone COI', G.tamponi],
+  // COI = «cut off index»: tampone antigenico per il Covid-19 la cui lettura è strumentale e quantitativa (non a vista come il rapido)
+  [/tampone.*\bcoi\b/, 'tampone-coi', 'Tampone Covid-19 quantitativo (COI)', G.tamponi],
   [/nasale|orofaring|salivare/, 'tampone-naso-orofaringeo', 'Test su campione nasale, salivare o orofaringeo', G.tamponi],
   [/streptococc|faring|tonsill/, 'tampone-faringeo', 'Tampone faringeo (streptococco)', G.tamponi],
   [/sierolog/, 'test-sierologico', 'Test sierologico Covid-19', G.analisi],

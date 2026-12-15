@@ -49,7 +49,7 @@ test('normalizzazione servizi', () => {
   assert.equal(normalizeService({ category: 'ESAMI', name: 'Tampone rapido Covid-19' }).slug, 'tampone-covid');
   assert.equal(normalizeService({ category: 'SERVIZI ALLA PERSONA', name: 'Prodotti cosmetici' }).slug, normalizeService({ category: 'SERVIZI ALLA PERSONA', name: 'Dermocosmesi' }).slug);
   assert.equal(normalizeService({ category: 'ESAMI', name: 'Test diagnostici mediante prelievo di campione biologico a livello nasale, salivare orofaringeo' }).slug, 'tampone-naso-orofaringeo');
-  assert.equal(normalizeService({ category: 'ESAMI', name: 'Tampone COI' }).slug, 'tampone-coi');
+  assert.equal(normalizeService({ category: 'ESAMI', name: 'Tampone COI' }).label, 'Tampone Covid-19 quantitativo (COI)');
   assert.equal(normalizeService({ category: 'X', name: 'Dermocosmesi' }).mapped, true);
   const nuovo = normalizeService({ category: 'ESAMI', name: 'Test della vista' });
   assert.deepEqual([nuovo.slug, nuovo.group, nuovo.mapped], ['test-della-vista', 'Analisi e test', false]);

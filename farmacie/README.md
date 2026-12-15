@@ -20,7 +20,7 @@ npm run update:dry                                   # prova senza scrivere (dat
 npm run update -- --project=<id>                     # scrive su Firestore (credenziali: GOOGLE_APPLICATION_CREDENTIALS)
 npm run update -- --source=file --file=miei.json --days=7
 ```
-**Automatico:** `.github/workflows/farmacie-update-turni.yml` gira ogni giorno. Servono nel repo il secret `FIREBASE_SERVICE_ACCOUNT` (JSON della chiave di servizio) e la variabile `FIREBASE_PROJECT`.
+**Automatico:** `.github/workflows/farmacie-update-turni.yml` aggiorna i turni ogni giorno e, ogni lunedì, anche servizi e schede (si può lanciare a mano da Actions → «Run workflow»). Servono nel repo il secret `FIREBASE_SERVICE_ACCOUNT` (JSON della chiave di servizio) e la variabile `FIREBASE_PROJECT=farmacie-di-turno-app`. I workflow pianificati partono solo dal **branch predefinito**: va fatto il merge su `main`.
 
 > I dati appartengono a FarmacieDiTurno.org (l'app li cita e linka la scheda di ogni farmacia). Verifica i loro termini d'uso prima di un uso continuativo o pubblico. Se il layout del sito cambia, `npm test` e `update:dry` mostrano subito cosa non torna: ritocca `parse()`.
 
