@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Turni: lettura pubblica, scrittura solo dallo script di aggiornamento (Admin SDK, che bypassa le regole).
+    match /turni/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // Schede delle farmacie e catalogo servizi: lettura pubblica, scrittura solo dagli script.
+    match /farmacie/{id} { allow read: if true; allow write: if false; }
+    match /servizi/{id} { allow read: if true; allow write: if false; }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

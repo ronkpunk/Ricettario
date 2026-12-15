@@ -1,0 +1,327 @@
+[
+ {
+  "pid": "demo-1",
+  "name": "Farmacia DEMO Termini",
+  "address": "Via Giolitti 10",
+  "city": "Roma",
+  "zone": "Termini",
+  "phone": "06 5550000",
+  "hours": [
+   "08:30-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "Dato di prova",
+  "lat": 41.901,
+  "lng": 12.5018
+ },
+ {
+  "pid": "demo-2",
+  "name": "Farmacia DEMO Trastevere",
+  "address": "Viale di Trastevere 17",
+  "city": "Roma",
+  "zone": "Trastevere",
+  "phone": "06 5550137",
+  "hours": [
+   "08:30-13:00",
+   "16:00-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.8826,
+  "lng": 12.4707
+ },
+ {
+  "pid": "demo-3",
+  "name": "Farmacia DEMO Prati",
+  "address": "Via Cola di Rienzo 24",
+  "city": "Roma",
+  "zone": "Prati",
+  "phone": "06 5550274",
+  "hours": [
+   "20:30-08:30"
+  ],
+  "h24": false,
+  "night": true,
+  "note": "",
+  "lat": 41.9068,
+  "lng": 12.4624
+ },
+ {
+  "pid": "demo-4",
+  "name": "Farmacia DEMO Testaccio",
+  "address": "Via Marmorata 31",
+  "city": "Roma",
+  "zone": "Testaccio",
+  "phone": "06 5550411",
+  "hours": [
+   "00:00-23:59"
+  ],
+  "h24": true,
+  "night": false,
+  "note": "",
+  "lat": 41.88,
+  "lng": 12.477
+ },
+ {
+  "pid": "demo-5",
+  "name": "Farmacia DEMO San Giovanni",
+  "address": "Via Appia Nuova 38",
+  "city": "Roma",
+  "zone": "San Giovanni",
+  "phone": "06 5550548",
+  "hours": [
+   "08:30-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.8855,
+  "lng": 12.5079
+ },
+ {
+  "pid": "demo-6",
+  "name": "Farmacia DEMO Nomentano",
+  "address": "Via Nomentana 45",
+  "city": "Roma",
+  "zone": "Nomentano",
+  "phone": "06 5550685",
+  "hours": [
+   "08:30-13:00",
+   "16:00-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "Dato di prova",
+  "lat": 41.9189,
+  "lng": 12.5144
+ },
+ {
+  "pid": "demo-7",
+  "name": "Farmacia DEMO Eur",
+  "address": "Viale Europa 52",
+  "city": "Roma",
+  "zone": "Eur",
+  "phone": "06 5550822",
+  "hours": [
+   "20:30-08:30"
+  ],
+  "h24": false,
+  "night": true,
+  "note": "",
+  "lat": 41.8352,
+  "lng": 12.469
+ },
+ {
+  "pid": "demo-8",
+  "name": "Farmacia DEMO Monteverde",
+  "address": "Via Carini 59",
+  "city": "Roma",
+  "zone": "Monteverde",
+  "phone": "06 5550959",
+  "hours": [
+   "00:00-23:59"
+  ],
+  "h24": true,
+  "night": false,
+  "note": "",
+  "lat": 41.8864,
+  "lng": 12.4573
+ },
+ {
+  "pid": "demo-9",
+  "name": "Farmacia DEMO Tiburtino",
+  "address": "Via Tiburtina 66",
+  "city": "Roma",
+  "zone": "Tiburtino",
+  "phone": "06 5551096",
+  "hours": [
+   "08:30-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.91,
+  "lng": 12.532
+ },
+ {
+  "pid": "demo-10",
+  "name": "Farmacia DEMO Garbatella",
+  "address": "Via Ostiense 73",
+  "city": "Roma",
+  "zone": "Garbatella",
+  "phone": "06 5551233",
+  "hours": [
+   "08:30-13:00",
+   "16:00-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.859,
+  "lng": 12.48
+ },
+ {
+  "pid": "demo-11",
+  "name": "Farmacia DEMO Flaminio",
+  "address": "Viale Tiziano 80",
+  "city": "Roma",
+  "zone": "Flaminio",
+  "phone": "06 5551370",
+  "hours": [
+   "20:30-08:30"
+  ],
+  "h24": false,
+  "night": true,
+  "note": "Dato di prova",
+  "lat": 41.926,
+  "lng": 12.469
+ },
+ {
+  "pid": "demo-12",
+  "name": "Farmacia DEMO Tuscolano",
+  "address": "Via Tuscolana 87",
+  "city": "Roma",
+  "zone": "Tuscolano",
+  "phone": "06 5551507",
+  "hours": [
+   "00:00-23:59"
+  ],
+  "h24": true,
+  "night": false,
+  "note": "",
+  "lat": 41.878,
+  "lng": 12.528
+ },
+ {
+  "pid": "demo-13",
+  "name": "Farmacia DEMO Balduina",
+  "address": "Via Trionfale 94",
+  "city": "Roma",
+  "zone": "Balduina",
+  "phone": "06 5551644",
+  "hours": [
+   "08:30-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.933,
+  "lng": 12.44
+ },
+ {
+  "pid": "demo-14",
+  "name": "Farmacia DEMO Pigneto",
+  "address": "Via del Pigneto 101",
+  "city": "Roma",
+  "zone": "Pigneto",
+  "phone": "06 5551781",
+  "hours": [
+   "08:30-13:00",
+   "16:00-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.8886,
+  "lng": 12.529
+ },
+ {
+  "pid": "demo-15",
+  "name": "Farmacia DEMO Ostia",
+  "address": "Lungomare Toscanelli 108",
+  "city": "Roma",
+  "zone": "Ostia",
+  "phone": "06 5551918",
+  "hours": [
+   "20:30-08:30"
+  ],
+  "h24": false,
+  "night": true,
+  "note": "",
+  "lat": 41.73,
+  "lng": 12.284
+ },
+ {
+  "pid": "demo-16",
+  "name": "Farmacia DEMO Cinecittà",
+  "address": "Via Tuscolana 115",
+  "city": "Roma",
+  "zone": "Cinecittà",
+  "phone": "06 5552055",
+  "hours": [
+   "00:00-23:59"
+  ],
+  "h24": true,
+  "night": false,
+  "note": "Dato di prova",
+  "lat": 41.851,
+  "lng": 12.57
+ },
+ {
+  "pid": "demo-17",
+  "name": "Farmacia DEMO Parioli",
+  "address": "Viale Parioli 122",
+  "city": "Roma",
+  "zone": "Parioli",
+  "phone": "06 5552192",
+  "hours": [
+   "08:30-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.929,
+  "lng": 12.49
+ },
+ {
+  "pid": "demo-18",
+  "name": "Farmacia DEMO Portuense",
+  "address": "Via Portuense 129",
+  "city": "Roma",
+  "zone": "Portuense",
+  "phone": "06 5552329",
+  "hours": [
+   "08:30-13:00",
+   "16:00-20:30"
+  ],
+  "h24": false,
+  "night": false,
+  "note": "",
+  "lat": 41.863,
+  "lng": 12.456
+ },
+ {
+  "pid": "demo-19",
+  "name": "Farmacia DEMO Casilina",
+  "address": "Via Casilina 136",
+  "city": "Roma",
+  "zone": "Casilina",
+  "phone": "06 5552466",
+  "hours": [
+   "20:30-08:30"
+  ],
+  "h24": false,
+  "night": true,
+  "note": "",
+  "lat": 41.887,
+  "lng": 12.535
+ },
+ {
+  "pid": "demo-20",
+  "name": "Farmacia DEMO Salario",
+  "address": "Via Salaria 143",
+  "city": "Roma",
+  "zone": "Salario",
+  "phone": "06 5552603",
+  "hours": [
+   "00:00-23:59"
+  ],
+  "h24": true,
+  "night": false,
+  "note": "",
+  "lat": 41.933,
+  "lng": 12.51
+ }
+]

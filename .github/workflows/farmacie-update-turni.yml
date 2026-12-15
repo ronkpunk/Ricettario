@@ -1,0 +1,48 @@
+name: Farmacie – aggiorna dati
+on:
+  schedule:
+    - cron: '20 3 * * *'   # turni: ogni giorno alle 03:20 UTC (04:20 / 05:20 in Italia)
+    - cron: '40 3 * * 1'   # servizi e schede: ogni lunedì alle 03:40 UTC
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 'Cosa aggiornare'
+        type: choice
+        options: [turni, servizi, tutto]
+        default: turni
+permissions:
+  contents: write
+concurrency: farmacie-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: farmacie } }
+    env:
+      GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+      FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+      # lunedì (cron settimanale) o scelta manuale → aggiorna anche servizi e schede
+      DO_SERVICES: ${{ (github.event.schedule == '40 3 * * 1' || inputs.what == 'servizi' || inputs.what == 'tutto') && '1' || '' }}
+      DO_TURNI: ${{ (github.event.schedule == '20 3 * * *' || inputs.what == 'turni' || inputs.what == 'tutto') && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: farmacie/package-lock.json }
+      - run: npm ci
+      - name: Credenziali Firebase
+        run: |
+          umask 077
+          printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
+      - name: Servizi e schede (crawl + normalizzazione)
+        if: env.DO_SERVICES == '1'
+        run: npm run crawl && npm run sync:farmacie
+      - name: Turni di oggi e domani
+        if: env.DO_TURNI == '1'
+        run: npm run update
+      - name: Salva le cache nel repository
+        run: |
+          git config user.name "turni-bot" && git config user.email "bot@users.noreply.github.com"
+          git add data/geocode-cache.json data/coords-cache.json data/crawl-cache.json data/farmacie.json data/servizi.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Farmacie: aggiorna cache dati" && git pull --rebase -q && git push)
+      - name: Elimina le credenziali
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

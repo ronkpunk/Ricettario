@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#006c4c">
+  <title>Farmacie di turno</title>
+  <link rel="stylesheet" href="vendor/roboto/roboto.css">
+  <link rel="stylesheet" href="vendor/fa/css/fontawesome.min.css">
+  <link rel="stylesheet" href="vendor/fa/css/solid.min.css">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="title"><i class="fa-solid fa-house-medical"></i><h1>Farmacie di turno</h1></div>
+
+    <form id="searchForm" class="searchbar" autocomplete="off" role="search">
+      <button type="submit" class="ib" aria-label="Cerca"><i class="fa-solid fa-magnifying-glass"></i></button>
+      <input id="q" type="search" placeholder="Cerca zona, via o CAP" aria-label="Cerca zona" enterkeyhint="search">
+      <button type="button" id="clear" class="ib" aria-label="Cancella" hidden><i class="fa-solid fa-xmark"></i></button>
+      <ul id="suggest" class="suggest" hidden></ul>
+    </form>
+
+    <div class="dates">
+      <button id="prev" class="ib on-dark" aria-label="Giorno precedente"><i class="fa-solid fa-chevron-left"></i></button>
+      <label class="field"><span>Data</span><input id="date" type="date"></label>
+      <button id="next" class="ib on-dark" aria-label="Giorno successivo"><i class="fa-solid fa-chevron-right"></i></button>
+      <button id="today" class="chip"><i class="fa-solid fa-calendar-day"></i>Oggi</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden><i class="fa-solid fa-circle-info"></i><span></span></div>
+
+  <nav class="tabs" aria-label="Vista">
+    <button data-view="list" class="on"><i class="fa-solid fa-list"></i>Lista</button>
+    <button data-view="map"><i class="fa-solid fa-map-location-dot"></i>Mappa</button>
+  </nav>
+
+  <div class="filters" id="filters" aria-label="Filtri">
+    <button class="fchip" id="fOpen" aria-pressed="false"><i class="fa-solid fa-circle-check"></i>Aperte ora</button>
+    <button class="fchip" id="fServices"><i class="fa-solid fa-sliders"></i>Servizi<span class="n" id="fCount" hidden></span></button>
+    <span id="fSelected" class="fsel"></span>
+  </div>
+
+  <main id="main" data-view="list">
+    <section id="listView">
+      <div id="summary" class="summary" aria-live="polite"></div>
+      <div id="list"></div>
+      <nav id="pager" class="pager" aria-label="Pagine"></nav>
+      <footer class="credits">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>Orari e turni possono variare: verifica sempre sul cartello esposto in farmacia. Dati: <a href="https://www.farmaciediturno.org/comune.asp?cod=58091" target="_blank" rel="noopener">FarmacieDiTurno.org</a>. Mappe © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+      </footer>
+    </section>
+    <section id="mapView"><div id="map"></div></section>
+  </main>
+
+  <dialog id="detail" class="sheet" aria-labelledby="dTitle"></dialog>
+  <dialog id="svcDialog" class="sheet" aria-labelledby="sTitle"></dialog>
+
+  <button id="locate" class="fab" aria-label="Usa la mia posizione"><i class="fa-solid fa-location-crosshairs"></i><span>La mia posizione</span></button>
+
+  <script src="vendor/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
