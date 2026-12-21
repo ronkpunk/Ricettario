@@ -1532,12 +1532,12 @@
    "servingsLabel": "persone",
    "servingsGuess": true,
    "intro": null,
-   "note": null,
+   "note": "Le dosi di verdure, pane grattugiato e salsa di pomodoro non erano indicate nel ricettario: sono stime per 4 persone, regolale a occhio.",
    "link": null,
    "tips": [],
    "ingredients": [
     {
-     "title": null,
+     "title": "Ripieno",
      "items": [
       {
        "q": 500,
@@ -1557,19 +1557,52 @@
        "di": true
       },
       {
-       "n": "Pane grattugiato"
+       "q": 80,
+       "u": "g",
+       "n": "pane grattugiato",
+       "di": true,
+       "note": "quanto basta per un impasto asciutto e consistente"
       },
       {
-       "n": "Sale e pepe"
+       "q": 1,
+       "u": "ciuffo",
+       "n": "prezzemolo"
       },
       {
        "n": "Noce moscata"
       },
       {
-       "n": "Prezzemolo"
+       "n": "Sale e pepe"
+      }
+     ]
+    },
+    {
+     "title": "Verdure e cottura",
+     "items": [
+      {
+       "q": 3,
+       "n": "zucchine medie",
+       "note": "circa 600 g"
       },
       {
-       "n": "Zucchine e peperoni"
+       "q": 2,
+       "n": "peperoni",
+       "note": "circa 400 g"
+      },
+      {
+       "q": 300,
+       "u": "ml",
+       "n": "salsa di pomodoro",
+       "di": true,
+       "note": "o passata"
+      },
+      {
+       "q": 3,
+       "u": "cucchiai",
+       "n": "olio extra vergine"
+      },
+      {
+       "n": "Acqua q.b."
       }
      ]
     }

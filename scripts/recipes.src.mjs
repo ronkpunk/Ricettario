@@ -248,7 +248,11 @@ export const RECIPES = [
   },
   {
     num: 21, title: 'Verdure ripiene', cat: 'secondi', emoji: '🫑', servings: 4, guess: true,
-    ingredients: [G(null, ['500 g carne tritata', '2 o 3 uova intere', '100 g formaggio grattugiato', 'Pane grattugiato', 'Sale e pepe', 'Noce moscata', 'Prezzemolo', 'Zucchine e peperoni'])],
+    note: 'Le dosi di verdure, pane grattugiato e salsa di pomodoro non erano indicate nel ricettario: sono stime per 4 persone, regolale a occhio.',
+    ingredients: [
+      G('Ripieno', ['500 g carne tritata', '2 o 3 uova intere', '100 g formaggio grattugiato', '80 g pane grattugiato|quanto basta per un impasto asciutto e consistente', '1 ciuffo prezzemolo', 'Noce moscata', 'Sale e pepe']),
+      G('Verdure e cottura', ['3 zucchine medie|circa 600 g', '2 peperoni|circa 400 g', '300 ml salsa di pomodoro|o passata', '3 cucchiai olio extra vergine', 'Acqua q.b.']),
+    ],
     steps: [G(null, [
       'In una terrina mescolare, a freddo con le mani, la carne con le uova, mettere il formaggio insaporire con sale, pepe, noce moscata e prezzemolo; alla fine usare il pane grattugiato per avere un impasto asciutto e consistente.',
       'Svuotare le verdure, tenendo l’interno delle zucchine. Riempire le verdure e metterle in una pentola (meglio a pressione) con due dita di olio, acqua, salsa di pomodoro e l’interno delle zucchine. Cuocere con coperchio per circa 30’ (15’ nella pentola a pressione), aggiungere acqua se necessario.',
